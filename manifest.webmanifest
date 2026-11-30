@@ -1,0 +1,11 @@
+{
+  "name": "Tech Hesabat",
+  "short_name": "Tech Hesabat",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e9eef7",
+  "theme_color": "#2563eb",
+  "lang": "az",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+}

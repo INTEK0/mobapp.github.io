@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Tech Hesabat</title>
+<style>
+:root{--bg:#e9eef7;--card:#fff;--text:#111827;--muted:#6b7280;--brand:#2563eb;--line:#dde3ee;--field:#eef1f6;--ok:#15803d;--okbg:#d6f5e3;--warn:#b45309;--warnbg:#fde8c8;--info:#1d4ed8;--infobg:#dbe7ff;--grey:#4b5563;--greybg:#e5e7eb}
+:root[data-theme=dark]{--bg:#0e1420;--card:#172033;--text:#e6ebf5;--muted:#93a0b7;--brand:#4f8cff;--line:#26324a;--field:#1d2840;--ok:#4ade80;--okbg:#14391f;--warn:#fbbf24;--warnbg:#3d2c0c;--info:#93b4ff;--infobg:#1c2c57;--grey:#cbd5e1;--greybg:#2a3550}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1420;--card:#172033;--text:#e6ebf5;--muted:#93a0b7;--brand:#4f8cff;--line:#26324a;--field:#1d2840;--ok:#4ade80;--okbg:#14391f;--warn:#fbbf24;--warnbg:#3d2c0c;--info:#93b4ff;--infobg:#1c2c57;--grey:#cbd5e1;--greybg:#2a3550}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.hidden{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--brand)}
+/* Login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.lbox{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:28px 22px;box-shadow:0 20px 50px rgba(37,99,235,.12)}
+.logo{color:var(--brand);width:190px;display:block;margin:0 0 26px}
+h2{font-size:30px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.seg{display:flex;background:var(--field);border-radius:14px;padding:4px;margin-bottom:18px}
+.seg button{flex:1;border:0;background:transparent;padding:11px 6px;border-radius:11px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--brand);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.l{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;margin-bottom:6px;text-transform:uppercase}
+.inp{position:relative;margin-bottom:16px}
+.inp input{width:100%;padding:15px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--field);color:var(--text);font-size:16px}
+.inp input:focus{outline:0;border-color:var(--brand);background:var(--card)}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;padding:10px}
+.fgt{text-align:right;margin:-4px 0 16px}
+.err{color:#dc2626;min-height:1.2em;margin:0 0 10px;font-size:14px}
+.pbtn{width:100%;padding:16px;border:0;border-radius:14px;background:var(--brand);color:#fff;font-weight:700;font-size:16px;box-shadow:0 8px 20px rgba(37,99,235,.3)}
+.pbtn:disabled{opacity:.6}
+.demo{width:100%;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--brand);font-weight:600}
+.trust{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin-top:18px;font-size:12px;color:var(--muted)}
+.tbtn{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px}
+/* App */
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+.bar h1{font-size:18px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:7px 12px;font-size:18px}
+.wrap{max-width:640px;margin:0 auto;padding:12px 12px calc(20px + env(safe-area-inset-bottom))}
+.tabs{display:flex;gap:4px;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:10px}
+.tabs button{flex:none;border:0;background:transparent;padding:9px 12px;border-radius:9px;color:var(--muted);font-weight:600;white-space:nowrap}
+.tabs button.on{background:var(--bg);color:var(--brand)}
+.tool{display:flex;gap:8px;margin-bottom:8px}
+.tool input,.fp select{flex:1;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:16px}
+.fp{margin-bottom:8px}
+.count{color:var(--muted);margin:4px 2px 8px}.count b{color:var(--text)}
+.inv{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.r1{display:flex;align-items:center;gap:10px}
+.dt{flex:none;width:44px;border-radius:9px;overflow:hidden;text-align:center;border:1px solid var(--line);background:var(--card)}
+.dt b{display:block;background:var(--brand);color:#fff;font-size:10px;padding:1px 0}
+.dt span{display:block;font-weight:800;font-size:17px;line-height:1.3}
+.no{flex:1;min-width:0}
+.no strong{color:var(--brand);display:block;overflow-wrap:anywhere}
+.no small,.sm{color:var(--muted);font-size:12.5px}
+.tot{font-weight:800;font-size:16px;white-space:nowrap}
+.cu{display:flex;align-items:center;gap:10px;margin:10px 0 6px}
+.av{flex:none;width:30px;height:30px;border-radius:9px;color:#fff;font-weight:700;display:grid;place-items:center}
+.cu div{min-width:0;font-weight:600;font-size:13.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--greybg);color:var(--grey)}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.warn{background:var(--warnbg);color:var(--warn)}.chip.info{background:var(--infobg);color:var(--info)}
+.more{margin-top:8px;font-size:12.5px;color:var(--brand)}
+.det{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:13.5px}
+.kv span:first-child{color:var(--muted)}.kv span:last-child{text-align:right;overflow-wrap:anywhere;font-weight:600}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px}
+.pager{display:flex;gap:6px}
+.pager button{min-width:38px;height:38px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:700}
+.pager button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.pager button:disabled{opacity:.4}
+.center{text-align:center;color:var(--muted);padding:28px 8px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:290px;max-width:85vw;background:var(--card);z-index:10;transform:translateX(-100%);transition:transform .2s;padding:calc(16px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;display:flex;flex-direction:column}
+#drawer.open{transform:none}
+#drawer .logo{width:150px;margin:0 0 16px 8px}
+.mi{display:block;width:100%;text-align:left;border:0;background:transparent;padding:12px;border-radius:12px;font-weight:600}
+.mi.sub2{padding-left:28px;font-weight:500;color:var(--muted)}
+.mi.on{background:var(--infobg);color:var(--brand)}
+.sp{flex:1}
+</style>
+</head>
+<body>
+
+<main id="login" class="hidden">
+  <button class="tbtn" data-theme-btn aria-label="Mövzu"></button>
+  <div class="lbox">
+    <svg class="logo" viewBox="0 0 230 64" aria-label="Tech Hesabat"><rect x="2" y="2" width="56" height="60" rx="11" fill="currentColor"/><path d="M19 15v34M41 15v34M19 32h22" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/><text x="68" y="29" font-size="25" font-weight="800" fill="currentColor" font-family="Arial,sans-serif">TECH</text><text x="68" y="56" font-size="25" font-weight="800" fill="currentColor" font-family="Arial,sans-serif">HESABAT</text></svg>
+    <h2>Daxil ol</h2>
+    <p class="sub">Hesabınız yoxdur? <a id="regLink" target="_blank" rel="noopener">Hesab yarat</a></p>
+    <div class="seg"><button class="on" data-mode="user">İstifadəçi adı ilə</button><button data-mode="phone">Mobil nömrə ilə</button></div>
+    <label class="l" id="idLbl" for="u">İstifadəçi adı</label>
+    <div class="inp"><input id="u" placeholder="İstifadəçi adı" autocomplete="username" autocapitalize="none"></div>
+    <label class="l" for="p">Şifrə</label>
+    <div class="inp"><input id="p" type="password" placeholder="Şifrə" autocomplete="current-password"><button class="eye" id="eye" type="button" aria-label="Göstər">👁</button></div>
+    <p class="fgt"><a id="fgtLink" target="_blank" rel="noopener">Şifrəni unutdun?</a></p>
+    <p class="err" id="loginErr"></p>
+    <button class="pbtn" id="loginBtn">Daxil ol</button>
+    <button class="demo" id="demoBtn">Demo rejim (test məlumatları)</button>
+    <div class="trust"><span>🛡 Təhlükəsiz giriş</span><span>🔒 Şifrələnmiş məlumat</span><span>🎧 Dəstək xidməti</span></div>
+  </div>
+</main>
+
+<div id="app" class="hidden">
+  <header class="bar"><button class="ib" id="menuBtn" aria-label="Menyu">☰</button><h1 id="title"></h1></header>
+  <div class="wrap" id="view"></div>
+  <div class="ov hidden" id="ov"></div>
+  <nav id="drawer"></nav>
+</div>
+
+<script>
+// ============ KONFİQURASİYA: öz API-nizə uyğunlaşdırın ============
+const CONFIG = {
+  baseUrl: 'https://account-v2.htech.az',
+  loginPath: '/api/auth/login',        // POST {username|phone, password} -> {accessToken}
+  invoicesPath: '/api/invoices/sent',  // GET ?page=&pageSize=&search=&status= -> {items:[...], total:N} və ya [...]
+  pageSize: 8,
+  // Sol: tətbiqdəki ad, sağ: sizin API-dəki JSON açarı
+  fields: {number:'number', series:'series', date:'date', received:'received', delivered:'delivered',
+    type:'type', customer:'customer', voen:'voen', vatBase:'vatBase', vat:'vat', roadTax:'roadTax',
+    total:'total', note:'note', status:'status', createdAt:'createdAt',
+    warehouseStatus:'warehouseStatus', returnedInvoice:'returnedInvoice'}
+};
+// ==================================================================
+
+const $ = id => document.getElementById(id);
+const h = (t, a = {}, ...c) => {
+  const e = document.createElement(t);
+  for (const [k, v] of Object.entries(a)) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  e.append(...c.flat().filter(x => x != null && x !== false));
+  return e;
+};
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+  del: k => { try { localStorage.removeItem(k); } catch {} }
+};
+let token = store.get('token'), demo = store.get('demo') === '1', mode = 'user';
+
+const MONTHS = ['YAN','FEV','MAR','APR','MAY','İYN','İYL','AVQ','SEN','OKT','NOY','DEK'];
+const DAYS = ['Bazar','B. ertəsi','Ç. axşamı','Çərşənbə','C. axşamı','Cümə','Şənbə'];
+const money = n => { const [a, b] = (+n || 0).toFixed(2).split('.'); return a.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + '.' + b; };
+const parseD = s => { const d = new Date(s); return isNaN(d) ? null : d; };
+const fmtDate = s => { const d = parseD(s); return d ? String(d.getDate()).padStart(2,'0') + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + d.getFullYear() : '—'; };
+const yes = v => v === true || v === 1 || ['bəli','beli','true','yes','1'].includes(String(v).toLowerCase());
+
+// ---------- Mövzu ----------
+function applyTheme() {
+  const t = store.get('theme') || 'auto', r = document.documentElement;
+  t === 'auto' ? r.removeAttribute('data-theme') : r.setAttribute('data-theme', t);
+  document.querySelectorAll('[data-theme-btn]').forEach(b => b.textContent = {auto:'🖥', light:'☀️', dark:'🌙'}[t]);
+}
+function cycleTheme() {
+  const o = ['auto','light','dark'], t = store.get('theme') || 'auto';
+  store.set('theme', o[(o.indexOf(t) + 1) % 3]); applyTheme();
+}
+
+// ---------- Demo məlumatlar (ekran görüntüsündəki nümunələr) ----------
+const AVANS = 'Alınmış avans ödənişləri barədə elektron qaimə-faktura';
+const MAL = 'Malların, işlərin və xidmətlərin təqdim edilməsi barədə elektron qaimə-faktura';
+const BIL = '"YENİ BİLGƏH OTELİ" MƏHDUD MƏSULİYYƏTLİ CƏMİYYƏT';
+const SYS = 'Sistem tərəfindən təsdiqlənmiş';
+const mk = (n, d, rc, ty, cu, vo, vb, vt, tt, nt, st, wh) => ({number:n, series:n, date:d, received:rc, delivered:rc, type:ty,
+  customer:cu, voen:vo, vatBase:vb, vat:vt, roadTax:0, total:tt, note:nt, status:st, createdAt:'2026-11-30T12:00:00', warehouseStatus:wh||'', returnedInvoice:''});
+const BASE = [
+  mk('AA261112045301','2026-11-24T12:00:00',false,AVANS,BIL,'1803578771',78567.02,14142.06,92709.08,'Müqavilə nömrəsi PD-1530/26 müqavilə tarixi 2026','Təsdiq gözləyir'),
+  mk('AA261111093795','2026-11-12T12:00:00',false,AVANS,'"PMD GROUP" MƏHDUD MƏSULİYYƏTLİ CƏMİYYƏT','1701459191',1295526.76,233194.82,1528721.58,'Müqavilə nömrəsi PMD-158/26 müqavilə tarixi 2026','Təsdiqlənmiş'),
+  mk('MT261012568771','2026-10-29T12:00:00',false,MAL,BIL,'1803578771',193819.87,34887.58,228707.45,'Müqavilə nömrəsi PD-1131/26. 31.03.2026 tarixli',SYS),
+  mk('MT260910757679','2026-09-09T12:00:00',true,MAL,BIL,'1803578771',446579.41,80384.29,526963.70,'Müqavilə nömrəsi PD-1131/26. 31.03.2026 tarixli',SYS,'Yeni'),
+  mk('MT260812421505','2026-08-27T12:00:00',false,MAL,'"BOUTIQUE HOTELS COMPANY" MƏHDUD MƏSULİYYƏTLİ CƏMİYYƏT','1701839411',49455.00,8901.90,58356.90,'1514/2025 müqaviləyə əsasən avans qaiməsi',SYS),
+  mk('MT260711809086','2026-07-20T12:00:00',false,MAL,BIL,'1803578771',255956.87,46072.24,302029.11,'Müqavilə nömrəsi PD-1131/26. 31.03.2026 tarixli',SYS),
+  mk('MT260711327519','2026-07-14T12:00:00',false,MAL,'"YENİ ABŞERON OTELİ" MƏHDUD MƏSULİYYƏTLİ CƏMİYYƏT','1700992161',57505.53,10351.00,67856.52,'Müqavilə no PD-1147/26 tarixi 13.04.2026',SYS)
+];
+const DEMO = [...BASE, ...BASE.map((r, i) => ({...r, number:r.number.replace(/\d{3}$/, '00' + i), series:r.number.replace(/\d{3}$/, '00' + i),
+  date:new Date(new Date(r.date).getTime() - 60 * 864e5).toISOString(), vatBase:Math.round(r.vatBase*0.8*100)/100,
+  vat:Math.round(r.vat*0.8*100)/100, total:Math.round(r.total*0.8*100)/100}))];
+
+function demoApi(q) {
+  const s = (q.search || '').toLowerCase();
+  const list = DEMO.filter(r => (!q.status || r.status === q.status) &&
+    (!s || [r.number, r.customer, r.voen, r.note].join(' ').toLowerCase().includes(s)));
+  return {items: list.slice((q.page - 1) * q.pageSize, q.page * q.pageSize), total: list.length};
+}
+
+// ---------- API ----------
+async function api(path, query = {}) {
+  if (demo) { await new Promise(r => setTimeout(r, 300)); return demoApi(query); }
+  const url = new URL(CONFIG.baseUrl + path);
+  Object.entries(query).forEach(([k, v]) => { if (v !== '' && v != null) url.searchParams.set(k, v); });
+  let res;
+  try { res = await fetch(url, {headers: {Accept:'application/json', Authorization:'Bearer ' + token}}); }
+  catch { throw new Error('Serverə qoşulmaq mümkün olmadı (internet və ya CORS icazəsi yoxlanmalıdır).'); }
+  if (res.status === 401) { logout(); throw new Error('Sessiya bitib, yenidən daxil olun'); }
+  if (!res.ok) throw new Error('Server xətası (' + res.status + ')');
+  return res.json();
+}
+const norm = raw => { const o = {}; for (const k in CONFIG.fields) o[k] = raw[CONFIG.fields[k]]; return o; };
+
+// ---------- Login ----------
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  const phone = m === 'phone';
+  $('idLbl').textContent = phone ? 'Mobil nömrə' : 'İstifadəçi adı';
+  $('u').placeholder = phone ? '+994 50 000 00 00' : 'İstifadəçi adı';
+  $('u').type = phone ? 'tel' : 'text'; $('u').value = '';
+}
+async function login() {
+  const id = $('u').value.trim(), password = $('p').value;
+  $('loginErr').textContent = '';
+  if (!id || !password) { $('loginErr').textContent = 'Məlumatları tam daxil edin'; return; }
+  $('loginBtn').disabled = true;
+  try {
+    let res;
+    try {
+      res = await fetch(CONFIG.baseUrl + CONFIG.loginPath, {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(mode === 'phone' ? {phone:id, password} : {username:id, password})});
+    } catch { throw new Error('Serverə qoşulmaq mümkün olmadı (internet və ya CORS icazəsi yoxlanmalıdır).'); }
+    if (res.status === 400 || res.status === 401) throw new Error('İstifadəçi adı/nömrə və ya şifrə yanlışdır');
+    if (!res.ok) throw new Error('Server xətası (' + res.status + ')');
+    const data = await res.json();
+    if (!data.accessToken) throw new Error('Serverdən token alınmadı');
+    token = data.accessToken; demo = false; store.set('token', token); store.del('demo');
+    startApp();
+  } catch (e) { $('loginErr').textContent = e.message; }
+  finally { $('loginBtn').disabled = false; }
+}
+function logout() {
+  token = null; demo = false; store.del('token'); store.del('demo');
+  $('p').value = ''; closeDrawer();
+  $('app').classList.add('hidden'); $('login').classList.remove('hidden');
+}
+
+// ---------- Menyu ----------
+const MENU = [['Alış sənədləri'], ['Satış sənədləri', ['Göndərilən qaimələr','Gömrük ixrac','Ht. Pos Satışları']],
+  ['Təsdiqləmələr'], ['Maliyyə'], ['Əsas vəsaitlər'], ['Anbar'], ['Hesabatlar'], ['Müqavilələr'], ['Siyahılar']];
+let cur = 'Göndərilən qaimələr';
+function buildDrawer() {
+  const d = $('drawer'); d.replaceChildren(
+    h('div', {class:'logo-wrap'}, $('login').querySelector('.logo').cloneNode(true)),
+    ...MENU.flatMap(([t, subs]) => [
+      h('button', {class:'mi' + (cur === t ? ' on' : ''), onclick:() => open(t)}, t + (subs ? ' ▾' : '')),
+      ...(subs || []).map(s => h('button', {class:'mi sub2' + (cur === s ? ' on' : ''), onclick:() => open(s)}, s))]),
+    h('div', {class:'sp'}),
+    h('button', {class:'mi', 'data-theme-btn':'', onclick:cycleTheme}),
+    h('button', {class:'mi', onclick:logout}, '↩ Çıxış'));
+  applyTheme();
+}
+function openDrawer() { buildDrawer(); $('drawer').classList.add('open'); $('ov').classList.remove('hidden'); }
+function closeDrawer() { $('drawer').classList.remove('open'); $('ov').classList.add('hidden'); }
+function open(name) {
+  closeDrawer(); cur = name; $('title').textContent = name;
+  name === 'Göndərilən qaimələr' ? buildInvoices() : $('view').replaceChildren(soon(name));
+}
+const soon = n => h('div', {class:'center'}, '“' + n + '” bölməsi növbəti mərhələdə əlavə olunacaq.');
+
+// ---------- Qaimələr ----------
+const S = {page:1, size:CONFIG.pageSize, total:null, items:[], q:'', status:'', loading:false, err:''};
+const TABS = ['Göndərilən qaimələr','Göndərilən qaimələr ödənişlə','Göndərilən qaimələr detallı','Satışın qaytarılması'];
+const STATUSES = ['Təsdiq gözləyir','Təsdiqlənmiş','Sistem tərəfindən təsdiqlənmiş'];
+const AVC = ['#84cc16','#db2777','#0ea5e9','#22c55e','#f59e0b','#8b5cf6'];
+const statusCls = s => { s = String(s || '').toLowerCase(); return s.includes('gözləyir') ? 'warn' : s.includes('sistem') ? 'info' : s.includes('təsdiqlənmiş') ? 'ok' : ''; };
+const kv = (k, v) => h('div', {class:'kv'}, h('span', {}, k), h('span', {}, v == null || v === '' ? '—' : v));
+
+function buildInvoices(tab = 0) {
+  const v = $('view'); v.replaceChildren();
+  v.append(h('div', {class:'tabs'}, TABS.map((t, i) => h('button', {class:i === tab ? 'on' : '', onclick:() => buildInvoices(i)}, t))));
+  if (tab !== 0) { v.append(soon(TABS[tab])); return; }
+  const fp = h('div', {class:'fp hidden'}, h('select', {onchange:e => { S.status = e.target.value; S.page = 1; load(); }},
+    h('option', {value:''}, 'Bütün statuslar'), STATUSES.map(s => h('option', {value:s, selected:S.status === s}, s))));
+  let t;
+  v.append(h('div', {class:'tool'},
+    h('input', {type:'search', placeholder:'Axtar: nömrə, müştəri, VÖEN…', value:S.q, oninput:e => { clearTimeout(t); t = setTimeout(() => { S.q = e.target.value.trim(); S.page = 1; load(); }, 400); }}),
+    h('button', {class:'ib', 'aria-label':'Filtr', onclick:() => fp.classList.toggle('hidden')}, '⚲')),
+    fp, h('div', {id:'count', class:'count'}), h('div', {id:'listBox'}), h('div', {id:'foot', class:'foot'}));
+  load();
+}
+
+function card(r) {
+  const d = parseD(r.date), name = String(r.customer || ''), letter = (name.replace(/^[^\p{L}\p{N}]+/u, '')[0] || '?').toUpperCase();
+  const det = h('div', {class:'det hidden'}, kv('Sənədin seriyası', r.series), kv('Qaimə növü', r.type), kv('ƏDV-yə cəlb edilən', money(r.vatBase)),
+    kv('ƏDV məbləği', money(r.vat)), kv('Ümumi yol vergisi', money(r.roadTax)), kv('Qeyd', r.note), kv('Yaranma tarixi', fmtDate(r.createdAt)),
+    kv('Anbar yoxlanma statusu', r.warehouseStatus), kv('Qaytarılmış qaimə', r.returnedInvoice));
+  const more = h('div', {class:'more'}, 'Ətraflı ▾');
+  return h('article', {class:'inv', onclick:() => { det.classList.toggle('hidden'); more.textContent = det.classList.contains('hidden') ? 'Ətraflı ▾' : 'Bağla ▴'; }},
+    h('div', {class:'r1'},
+      d && h('div', {class:'dt'}, h('b', {}, MONTHS[d.getMonth()]), h('span', {}, d.getDate())),
+      h('div', {class:'no'}, h('strong', {}, r.number || '—'), h('small', {}, fmtDate(r.date) + (d ? ' · ' + DAYS[d.getDay()] : ''))),
+      h('div', {class:'tot'}, money(r.total))),
+    h('div', {class:'cu'}, h('div', {class:'av', style:'background:' + AVC[letter.charCodeAt(0) % AVC.length]}, letter),
+      h('div', {}, name || '—', h('div', {class:'sm'}, 'VÖEN: ' + (r.voen || '—')))),
+    h('div', {class:'sm'}, r.type),
+    h('div', {class:'chips'}, r.status && h('span', {class:'chip ' + statusCls(r.status)}, r.status),
+      h('span', {class:'chip' + (yes(r.received) ? ' ok' : '')}, 'Təhvil alınması: ' + (yes(r.received) ? 'Bəli' : 'Xeyr')),
+      h('span', {class:'chip' + (yes(r.delivered) ? ' ok' : '')}, 'Təhvil verilməsi: ' + (yes(r.delivered) ? 'Bəli' : 'Xeyr'))),
+    more, det);
+}
+
+function renderList() {
+  const box = $('listBox'), f = $('foot'), c = $('count');
+  if (!box) return;
+  box.replaceChildren(); f.replaceChildren(); c.replaceChildren();
+  if (S.loading) { box.append(h('div', {class:'center'}, 'Yüklənir…')); return; }
+  if (S.err) { box.append(h('div', {class:'center'}, S.err)); return; }
+  if (!S.items.length) { box.append(h('div', {class:'center'}, 'Qaimə tapılmadı')); return; }
+  if (S.total != null) c.append('Say: ', h('b', {}, S.total));
+  S.items.forEach(r => box.append(card(r)));
+  const from = (S.page - 1) * S.size + 1, to = from + S.items.length - 1;
+  const pages = S.total != null ? Math.ceil(S.total / S.size) : null;
+  f.append(h('span', {class:'chip'}, S.total != null ? from + '–' + to + ' / ' + S.total + ' qeyd' : from + '–' + to));
+  const pg = h('div', {class:'pager'}, h('button', {disabled:S.page <= 1, onclick:() => go(S.page - 1)}, '‹'));
+  if (pages) {
+    const a = Math.max(1, Math.min(S.page - 2, pages - 4)), b = Math.min(pages, a + 4);
+    for (let p = a; p <= b; p++) pg.append(h('button', {class:p === S.page ? 'on' : '', onclick:() => go(p)}, p));
+  } else pg.append(h('button', {class:'on'}, S.page));
+  const next = pages ? S.page < pages : S.items.length === S.size;
+  pg.append(h('button', {disabled:!next, onclick:() => go(S.page + 1)}, '›'));
+  f.append(pg);
+}
+function go(p) { S.page = p; load(); window.scrollTo({top:0}); }
+
+async function load() {
+  S.loading = true; S.err = ''; renderList();
+  try {
+    const d = await api(CONFIG.invoicesPath, {page:S.page, pageSize:S.size, search:S.q, status:S.status});
+    const raw = Array.isArray(d) ? d : (d.items || d.data || []);
+    S.items = raw.map(norm);
+    S.total = Array.isArray(d) ? null : (d.total ?? d.totalCount ?? null);
+  } catch (e) { S.err = e.message; S.items = []; }
+  S.loading = false; renderList();
+}
+
+function startApp() {
+  $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+  S.page = 1; S.q = ''; S.status = ''; open('Göndərilən qaimələr');
+}
+
+// ---------- Hadisələr ----------
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+document.querySelectorAll('[data-theme-btn]').forEach(b => b.onclick = cycleTheme);
+$('eye').onclick = () => { const p = $('p'); p.type = p.type === 'password' ? 'text' : 'password'; };
+$('loginBtn').onclick = login;
+$('p').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+$('demoBtn').onclick = () => { demo = true; store.set('demo', '1'); startApp(); };
+$('menuBtn').onclick = openDrawer; $('ov').onclick = closeDrawer;
+$('regLink').href = CONFIG.baseUrl + '/Register';
+$('fgtLink').href = CONFIG.baseUrl + '/forgotPassword';
+
+applyTheme();
+if (token || demo) startApp(); else $('login').classList.remove('hidden');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
