@@ -83,6 +83,35 @@ h2{font-size:30px;margin:0 0 4px}
 .mi.sub2{padding-left:28px;font-weight:500;color:var(--muted)}
 .mi.on{background:var(--infobg);color:var(--brand)}
 .sp{flex:1}
+
+/* İdarə paneli */
+.dtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.co{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px 6px 8px}
+.co small{display:block;font-size:10px;color:var(--muted);letter-spacing:.06em}
+.seg2{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg2 button{border:0;background:transparent;padding:8px 14px;border-radius:9px;font-weight:600;color:var(--muted)}
+.seg2 button.on{background:var(--infobg);color:var(--brand)}
+.dhead{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}
+.dhead h2{font-size:20px;margin:0}
+.att,.m{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.ah{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ah b{flex:1}
+.ai,.mc{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;font-size:17px}
+.al{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
+.al:last-child{margin-bottom:0}
+.at{flex:1;min-width:0}.at b{display:block;font-size:14px}.at small{color:var(--muted);font-size:12px}
+.bd{min-width:30px;height:30px;padding:0 8px;border-radius:99px;display:grid;place-items:center;font-weight:700;font-size:13px}
+.bd.ok{background:var(--okbg);color:var(--ok)}.bd.info{background:var(--infobg);color:var(--info)}.bd.warn{background:var(--warnbg);color:var(--warn)}.bd.bad{background:#fde2e2;color:#dc2626}
+.m{background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--ac) 16%,transparent),transparent 55%),var(--card)}
+.mh{display:flex;align-items:center;gap:10px}.mt{flex:1;font-weight:700}
+.mc{background:var(--ac)}
+.mv{font-size:28px;font-weight:800;margin:8px 0 6px;overflow-wrap:anywhere}.mv small{font-size:13px;color:var(--muted);font-weight:700}
+.mr{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.mr span{color:var(--muted)}.mr small{color:var(--muted);font-size:11px}
+.ch{color:var(--ac);margin:8px 0}
+.mf{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
+.pct{font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px}.pct.neg{background:#fde2e2;color:#dc2626}.pct.pos{background:var(--okbg);color:var(--ok)}
+.me{display:flex;align-items:center;gap:10px;padding:8px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.me small{display:block;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -119,6 +148,7 @@ const CONFIG = {
   baseUrl: 'https://account-v2.htech.az',
   loginPath: '/api/auth/login',        // POST {username|phone, password} -> {accessToken}
   invoicesPath: '/api/invoices/sent',  // GET ?page=&pageSize=&search=&status= -> {items:[...], total:N} və ya [...]
+  dashboardPath: '/api/dashboard',     // GET -> JSON; formatı dəyişirsə mapDashboard() funksiyasını düzəldin
   pageSize: 8,
   // Sol: tətbiqdəki ad, sağ: sizin API-dəki JSON açarı
   fields: {number:'number', series:'series', date:'date', received:'received', delivered:'delivered',
@@ -193,7 +223,7 @@ function demoApi(q) {
 
 // ---------- API ----------
 async function api(path, query = {}) {
-  if (demo) { await new Promise(r => setTimeout(r, 300)); return demoApi(query); }
+  if (demo) { await new Promise(r => setTimeout(r, 300)); return path === CONFIG.dashboardPath ? DASH_DEMO : demoApi(query); }
   const url = new URL(CONFIG.baseUrl + path);
   Object.entries(query).forEach(([k, v]) => { if (v !== '' && v != null) url.searchParams.set(k, v); });
   let res;
@@ -243,10 +273,12 @@ function logout() {
 // ---------- Menyu ----------
 const MENU = [['Alış sənədləri'], ['Satış sənədləri', ['Göndərilən qaimələr','Gömrük ixrac','Ht. Pos Satışları']],
   ['Təsdiqləmələr'], ['Maliyyə'], ['Əsas vəsaitlər'], ['Anbar'], ['Hesabatlar'], ['Müqavilələr'], ['Siyahılar']];
-let cur = 'Göndərilən qaimələr';
+let cur = 'İdarə paneli';
 function buildDrawer() {
   const d = $('drawer'); d.replaceChildren(
     h('div', {class:'logo-wrap'}, $('login').querySelector('.logo').cloneNode(true)),
+    ME.name && h('div', {class:'me'}, h('div', {class:'av', style:'background:var(--brand)'}, ME.name.slice(0, 2)), h('div', {}, h('b', {}, ME.name), h('small', {}, ME.role || ''))),
+    h('button', {class:'mi' + (cur === 'İdarə paneli' ? ' on' : ''), onclick:() => open('İdarə paneli')}, '📊 İdarə paneli'),
     ...MENU.flatMap(([t, subs]) => [
       h('button', {class:'mi' + (cur === t ? ' on' : ''), onclick:() => open(t)}, t + (subs ? ' ▾' : '')),
       ...(subs || []).map(s => h('button', {class:'mi sub2' + (cur === s ? ' on' : ''), onclick:() => open(s)}, s))]),
@@ -259,7 +291,7 @@ function openDrawer() { buildDrawer(); $('drawer').classList.add('open'); $('ov'
 function closeDrawer() { $('drawer').classList.remove('open'); $('ov').classList.add('hidden'); }
 function open(name) {
   closeDrawer(); cur = name; $('title').textContent = name;
-  name === 'Göndərilən qaimələr' ? buildInvoices() : $('view').replaceChildren(soon(name));
+  name === 'İdarə paneli' ? buildDashboard() : name === 'Göndərilən qaimələr' ? buildInvoices() : $('view').replaceChildren(soon(name));
 }
 const soon = n => h('div', {class:'center'}, '“' + n + '” bölməsi növbəti mərhələdə əlavə olunacaq.');
 
@@ -275,7 +307,7 @@ function buildInvoices(tab = 0) {
   const v = $('view'); v.replaceChildren();
   v.append(h('div', {class:'tabs'}, TABS.map((t, i) => h('button', {class:i === tab ? 'on' : '', onclick:() => buildInvoices(i)}, t))));
   if (tab !== 0) { v.append(soon(TABS[tab])); return; }
-  const fp = h('div', {class:'fp hidden'}, h('select', {onchange:e => { S.status = e.target.value; S.page = 1; load(); }},
+  const fp = h('div', {class:'fp' + (S.status ? '' : ' hidden')}, h('select', {onchange:e => { S.status = e.target.value; S.page = 1; load(); }},
     h('option', {value:''}, 'Bütün statuslar'), STATUSES.map(s => h('option', {value:s, selected:S.status === s}, s))));
   let t;
   v.append(h('div', {class:'tool'},
@@ -339,9 +371,123 @@ async function load() {
   S.loading = false; renderList();
 }
 
+// ---------- İdarə paneli ----------
+let ME = {};
+const MS = ['Yan','Fev','Mar','Apr','May','İyn','İyl','Avq','Sen','Okt','Noy','Dek'];
+const azMoney = n => { n = +n || 0; const [a, b] = Math.abs(n).toFixed(2).split('.'); return (n < 0 ? '-' : '') + a.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + b; };
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fK = v => v === 0 ? '0' : Math.abs(v) >= 1000 ? (v / 1000).toFixed(1) + 'K' : String(Math.round(v));
+const lastMonths = k => { const d = new Date(); return Array.from({length:k}, (_, i) => MS[new Date(d.getFullYear(), d.getMonth() - (k - 1 - i), 1).getMonth()]); };
+let gid = 0;
+
+// Sətir (line) və sütun (bar) qrafiki: kitabxanasız SVG
+function chartSvg(type, vals, months, o = {}) {
+  vals = (vals || []).map(Number); const n = vals.length; if (!n) return '';
+  const W = 300, H = 150, L = 46, R = 10, T = 14, B = 22, pw = W - L - R, ph = H - T - B, id = 'g' + (++gid);
+  let lo = o.min != null ? o.min : Math.min(0, ...vals), hi = Math.max(0, ...vals);
+  if (type === 'bar') { const m = Math.max(Math.abs(lo), Math.abs(hi)) || 1; lo = -m; hi = m; }
+  if (hi === lo) hi = lo + 1;
+  const tk = type === 'bar' ? 5 : (lo < 0 ? 5 : 3);
+  const y = v => T + (hi - v) / (hi - lo) * ph;
+  const x = i => type === 'bar' ? L + (i + .5) * pw / n : L + (n > 1 ? i * pw / (n - 1) : pw / 2);
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" style="display:block"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".25"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>';
+  for (let i = 0; i < tk; i++) {
+    const v = lo + (hi - lo) * i / (tk - 1), yy = y(v).toFixed(1);
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--line)"/><text x="' + (L - 5) + '" y="' + (+yy + 3) + '" text-anchor="end" font-size="9" fill="var(--muted)">' + fK(v) + '</text>';
+  }
+  if (lo < 0) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0).toFixed(1) + '" y2="' + y(0).toFixed(1) + '" stroke="var(--muted)" stroke-opacity=".6"/>';
+  (months || []).slice(-n).forEach((m, i) => { s += '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="9" fill="var(--muted)">' + esc(m) + '</text>'; });
+  const last = vals[n - 1];
+  if (type === 'bar') {
+    const bw = pw / n * .55;
+    vals.forEach((v, i) => {
+      const y0 = y(0), yv = y(v);
+      s += '<rect x="' + (x(i) - bw / 2).toFixed(1) + '" y="' + Math.min(y0, yv).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, Math.abs(y0 - yv)).toFixed(1) + '" rx="3" fill="' + (v < 0 ? '#dc2626' : '#22c55e') + '"/>';
+    });
+    if (last) s += '<text x="' + x(n - 1).toFixed(1) + '" y="' + (last < 0 ? y(last) + 12 : y(last) - 4).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + (last < 0 ? '#dc2626' : '#16a34a') + '">' + fK(last) + '</text>';
+  } else {
+    const pts = vals.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1));
+    const base = y(Math.max(lo, 0)).toFixed(1);
+    s += '<path d="M' + pts.join(' L') + ' L' + x(n - 1).toFixed(1) + ',' + base + ' L' + x(0).toFixed(1) + ',' + base + ' Z" fill="url(#' + id + ')"/>';
+    s += '<path d="M' + pts.join(' L') + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+    vals.forEach((v, i) => { s += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="' + (i === n - 1 ? 4.5 : 3) + '" fill="' + (i === n - 1 ? 'currentColor' : 'var(--card)') + '" stroke="currentColor" stroke-width="2"/>'; });
+    if (last) s += '<text x="' + (x(n - 1) - 4).toFixed(1) + '" y="' + (y(last) - 9).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="700" fill="currentColor">' + fK(last) + '</text>';
+  }
+  return s + '</svg>';
+}
+/*PURE-END*/
+
+// Demo məlumatlar (ekran görüntüsündəki dəyərlər)
+const DASH_DEMO = {
+  company:'MEC DESIGN', user:{name:'inteko_00', role:'Manager'},
+  alerts:{expiringContracts:0, incomingPending:11, outgoingPending:1, drafts:0, unitMissing:327},
+  cash:{balance:0, incoming:0, outgoing:0, series:[624900,312000,46000,444000,190000,-287700], lastDocDate:null},
+  debtors:{total:4365504.71, principal:3699580.26, vat:665924.45, yv:0, series:[624900,312500,47000,445000,190000,78600], lastDocDate:'2026-11-24'},
+  creditors:{total:1105259.21, principal:948252.40, vat:156991.70, yv:15.11, series:[0,0,0,0,-12000,366200], lastDocDate:'2026-11-27'},
+  profit:{income:78567.02, expense:366232.15, series:[624900,300000,25000,440000,190000,-287700], period:'Noy 2026'}
+};
+
+// API-nin JSON-u fərqlidirsə, yalnız bu funksiyanı öz formatınıza uyğunlaşdırın
+function mapDashboard(r) {
+  const p = r.profit || {}, inc = +p.income || 0, exp = +p.expense || 0, tot = p.total != null ? +p.total : inc - exp;
+  return {...r, profit:{...p, income:inc, expense:exp, total:tot, percent:p.percent != null ? +p.percent : (inc ? tot / inc * 100 : null)}, months:r.months || lastMonths(6)};
+}
+
+function metric(o) {
+  const cb = h('div', {class:'ch', style:o.cc ? 'color:' + o.cc : null}); cb.innerHTML = o.svg;
+  const azn = x => h('b', {}, x, ' ', h('small', {}, 'AZN'));
+  return h('section', {class:'m', style:'--ac:' + o.ac},
+    h('div', {class:'mh'}, h('div', {class:'mc'}, o.icon), h('div', {class:'mt'}, o.title), o.badge),
+    h('div', {class:'mv', style:o.vcolor ? 'color:' + o.vcolor : null}, o.value, ' ', h('small', {}, 'AZN')),
+    o.rows.map(([k, val]) => h('div', {class:'mr'}, h('span', {}, k), azn(val))),
+    cb, h('div', {class:'mf'}, h('span', {}, '📅 ' + o.foot[0]), h('b', {}, o.foot[1])));
+}
+
+async function buildDashboard(tab = 'acc') {
+  const v = $('view'); v.replaceChildren(h('div', {class:'center'}, 'Yüklənir…'));
+  let d;
+  try { d = mapDashboard(await api(CONFIG.dashboardPath)); }
+  catch (e) { v.replaceChildren(h('div', {class:'center'}, e.message, h('button', {class:'demo', onclick:() => buildDashboard(tab)}, 'Yenidən yoxla'))); return; }
+  ME = {name:d.user && d.user.name, role:d.user && d.user.role, company:d.company};
+  const al = d.alerts || {}, cash = d.cash || {}, de = d.debtors || {}, cr = d.creditors || {}, pr = d.profit, mo = d.months;
+  const top = h('div', {class:'dtop'},
+    h('div', {class:'co'}, h('div', {class:'av', style:'background:var(--brand)'}, (d.company || '?')[0]), h('div', {}, h('small', {}, 'ŞİRKƏT'), h('b', {}, d.company || '—'))),
+    h('div', {class:'seg2'}, h('button', {class:tab === 'acc' ? 'on' : '', onclick:() => buildDashboard('acc')}, 'Mühasibat'),
+      h('button', {class:tab === 'hr' ? 'on' : '', onclick:() => buildDashboard('hr')}, 'Kadr')));
+  if (tab === 'hr') { v.replaceChildren(top, soon('Kadr')); return; }
+  const openSent = () => { S.status = 'Təsdiq gözləyir'; S.page = 1; S.q = ''; open('Göndərilən qaimələr'); };
+  const A = [
+    ['expiringContracts', n => n + ' müqavilənin müddəti bitir', 'Növbəti 30 gün ərzində uzadılmalıdır', '📄', '#22a559', 'warn'],
+    ['incomingPending', n => n + ' gələn qaimə təsdiq gözləyir', 'Alış sənədləri · təsdiq edilməyib', '📥', '#2f6df0', 'info'],
+    ['outgoingPending', n => n + ' göndərilən qaimə təsdiq gözləyir', 'Satış sənədləri · təsdiq edilməyib', '📤', '#2f6df0', 'info'],
+    ['drafts', n => n + ' qaimə qaralamadadır', 'Gələn və göndərilən qaimələr · tamamlanmayıb', '✏️', '#22a559', 'warn'],
+    ['unitMissing', n => n + ' mal ölçü vahidinə bağlanmayıb', 'Qaimə malları · ölçü vahidi seçilməyib', '🏷', '#e8870f', 'warn']];
+  const cards = A.map(([k, t, sub, ic, col, bc]) => { const n = +al[k] || 0;
+    return h('div', {class:'al', ...(k === 'outgoingPending' ? {onclick:openSent} : {})}, h('div', {class:'ai', style:'background:' + col}, ic),
+      h('div', {class:'at'}, h('b', {}, t(n)), h('small', {}, sub)), h('span', {class:'bd ' + (n ? bc : 'ok')}, n)); });
+  const bal = +cash.balance || 0;
+  cards.push(h('div', {class:'al'}, h('div', {class:'ai', style:'background:#22a559'}, '💳'),
+    h('div', {class:'at'}, h('b', {}, bal >= 0 ? 'Nağd və bank qalığı müsbətdir' : 'Nağd və bank qalığı mənfidir'), h('small', {}, azMoney(bal) + ' AZN · bank və kassa əməliyyatları')),
+    h('span', {class:'bd ' + (bal >= 0 ? 'ok' : 'bad')}, bal >= 0 ? '✓' : '!')));
+  const topics = A.filter(([k]) => +al[k] > 0).length, neg = pr.total < 0, dt = x => x ? fmtDate(x) : '-';
+  v.replaceChildren(top,
+    h('div', {class:'dhead'}, h('h2', {}, 'Ümumi Maliyyə Göstəriciləri'), h('button', {class:'ib', 'aria-label':'Yenilə', onclick:() => buildDashboard()}, '⟳')),
+    h('section', {class:'att'}, h('div', {class:'ah'}, h('div', {class:'ai', style:'background:#f59e0b'}, '⚠️'), h('b', {}, 'Diqqət tələb edir'), h('span', {class:'chip'}, topics + ' mövzu')), cards),
+    metric({ac:'#2f6df0', icon:'💳', title:'Nağd və Bank Balansı', value:azMoney(cash.balance), rows:[['Gələn məbləğ', azMoney(cash.incoming)], ['Çıxan məbləğ', azMoney(cash.outgoing)]],
+      svg:chartSvg('line', cash.series, mo), foot:['Son sənəd tarixi', dt(cash.lastDocDate)]}),
+    metric({ac:'#22a559', cc:'#2f6df0', icon:'⬇️', title:'Debitor Borcları', value:azMoney(de.total), rows:[['Əsas qalıq məbləği', azMoney(de.principal)], ['ƏDV qalıq məbləği', azMoney(de.vat)], ['YV qalıq məbləği', azMoney(de.yv)]],
+      svg:chartSvg('line', de.series, mo), foot:['Son sənəd tarixi', dt(de.lastDocDate)]}),
+    metric({ac:'#e8870f', icon:'⬆️', title:'Kreditor Borcları', value:azMoney(cr.total), rows:[['Əsas qalıq məbləği', azMoney(cr.principal)], ['ƏDV qalıq məbləği', azMoney(cr.vat)], ['YV qalıq məbləği', azMoney(cr.yv)]],
+      svg:chartSvg('line', cr.series, mo, {min:0}), foot:['Son sənəd tarixi', dt(cr.lastDocDate)]}),
+    metric({ac:neg ? '#dc2626' : '#22a559', icon:'📈', title:'Cari Mənfəət / Zərər', vcolor:neg ? '#dc2626' : '#15803d', value:azMoney(pr.total),
+      badge:pr.percent != null && h('span', {class:'pct ' + (pr.percent < 0 ? 'neg' : 'pos')}, (pr.percent < 0 ? '↓ ' : '↑ +') + pr.percent.toFixed(1) + '%'),
+      rows:[['Gəlir (satış)', azMoney(pr.income)], ['Xərc (alış)', azMoney(pr.expense)]],
+      svg:chartSvg('bar', pr.series, mo), foot:['Dövr', pr.period || (MS[new Date().getMonth()] + ' ' + new Date().getFullYear())]}));
+}
+
 function startApp() {
   $('login').classList.add('hidden'); $('app').classList.remove('hidden');
-  S.page = 1; S.q = ''; S.status = ''; open('Göndərilən qaimələr');
+  S.page = 1; S.q = ''; S.status = ''; open('İdarə paneli');
 }
 
 // ---------- Hadisələr ----------
