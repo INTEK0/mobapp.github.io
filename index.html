@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6feb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>HT Account</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--text:#1b1f27;--muted:#697386;--brand:#1f6feb;--ok:#13a05a;--bad:#d93b3b;--line:#e3e7ee}
+@media (prefers-color-scheme:dark){:root{--bg:#10141b;--card:#1a2029;--text:#e8ecf3;--muted:#98a2b3;--line:#2a323f}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+h1{font-size:22px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.card small{color:var(--muted);display:block}
+.big{font-weight:700;white-space:nowrap}
+input{width:100%;padding:12px;margin:6px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:16px}
+label{font-size:14px;color:var(--muted)}
+button{font:inherit;padding:12px 16px;border:0;border-radius:10px;background:var(--brand);color:#fff;cursor:pointer;width:100%}
+button.ghost{background:transparent;color:var(--brand);width:auto;padding:8px}
+button.sec{background:var(--card);color:var(--brand);border:1px solid var(--line);margin-top:8px}
+button:disabled{opacity:.6}
+.err{color:var(--bad);margin:0 0 12px;min-height:1.2em}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.hidden{display:none}
+.center{text-align:center;color:var(--muted);padding:24px}
+.tag{font-size:12px;color:var(--muted);text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="login" class="hidden">
+    <h1 style="margin:32px 0 20px">Daxil ol</h1>
+    <label for="u">İstifadəçi adı</label>
+    <input id="u" autocomplete="username">
+    <label for="p">Şifrə</label>
+    <input id="p" type="password" autocomplete="current-password">
+    <p class="err" id="loginErr"></p>
+    <button id="loginBtn">Daxil ol</button>
+    <button class="sec" id="demoBtn">Demo rejim (test məlumatları)</button>
+    <p class="tag" id="apiTag"></p>
+  </section>
+
+  <section id="dash" class="hidden">
+    <header><h1>Panel</h1><button class="ghost" data-logout>Çıxış</button></header>
+    <div id="summary"><div class="center">Yüklənir…</div></div>
+    <button id="toInv">Qaimələr</button>
+    <button class="sec" id="refreshDash">Yenilə</button>
+  </section>
+
+  <section id="inv" class="hidden">
+    <header><button class="ghost" id="back">‹ Geri</button><h1>Qaimələr</h1><button class="ghost" data-logout>Çıxış</button></header>
+    <div id="list"></div>
+    <p class="err" id="invErr"></p>
+    <button class="sec" id="more">Daha çox yüklə</button>
+  </section>
+
+</div>
+
+<script>
+// ====== KONFİQURASİYA: öz API-nizə uyğunlaşdırın ======
+const CONFIG = {
+  baseUrl: 'https://account-v2.htech.az',
+  loginPath: '/api/auth/login',
+  summaryPath: '/api/dashboard/summary',
+  invoicesPath: '/api/invoices',
+  pageSize: 20
+};
+// =======================================================
+
+const $ = id => document.getElementById(id);
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+  del: k => { try { localStorage.removeItem(k); } catch {} }
+};
+let token = store.get('token');
+let demo = store.get('demo') === '1';
+let page = 1, hasMore = true, loading = false;
+
+const money = n => new Intl.NumberFormat('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(n) + ' ₼';
+const fmtDate = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('az-AZ'); };
+
+function show(id) {
+  ['login', 'dash', 'inv'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+}
+
+// ---------- Demo məlumatlar ----------
+function demoApi(path, query) {
+  if (path === CONFIG.summaryPath) return {income: 48250, expense: 31870, profit: 16380};
+  if (path === CONFIG.invoicesPath) {
+    const all = Array.from({length: 45}, (_, i) => ({
+      id: 1045 - i, number: String(1045 - i), date: new Date(Date.now() - i * 864e5).toISOString(),
+      total: Math.round((200 + (i * 137) % 3000) * 100) / 100,
+      type: i % 3 === 0 ? 'Purchase' : 'Sale', customer: 'Müştəri ' + (i % 7 + 1)
+    }));
+    const p = +query.page, s = +query.pageSize;
+    return {items: all.slice((p - 1) * s, p * s)};
+  }
+  return {};
+}
+
+// ---------- API ----------
+async function api(path, query) {
+  if (demo) { await new Promise(r => setTimeout(r, 300)); return demoApi(path, query || {}); }
+  const url = new URL(CONFIG.baseUrl + path);
+  Object.entries(query || {}).forEach(([k, v]) => url.searchParams.set(k, v));
+  let res;
+  try {
+    res = await fetch(url, {headers: {Accept: 'application/json', Authorization: 'Bearer ' + token}});
+  } catch {
+    throw new Error('Serverə qoşulmaq mümkün olmadı (internet və ya CORS icazəsi yoxlanmalıdır).');
+  }
+  if (res.status === 401) { logout(); throw new Error('Sessiya bitib, yenidən daxil olun'); }
+  if (!res.ok) throw new Error('Server xətası (' + res.status + ')');
+  return res.json();
+}
+
+async function login() {
+  const username = $('u').value.trim(), password = $('p').value;
+  $('loginErr').textContent = '';
+  if (!username || !password) { $('loginErr').textContent = 'İstifadəçi adı və şifrəni daxil edin'; return; }
+  $('loginBtn').disabled = true;
+  try {
+    let res;
+    try {
+      res = await fetch(CONFIG.baseUrl + CONFIG.loginPath, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({username, password})
+      });
+    } catch {
+      throw new Error('Serverə qoşulmaq mümkün olmadı (internet və ya CORS icazəsi yoxlanmalıdır).');
+    }
+    if (res.status === 400 || res.status === 401) throw new Error('İstifadəçi adı və ya şifrə yanlışdır');
+    if (!res.ok) throw new Error('Server xətası (' + res.status + ')');
+    const data = await res.json();
+    if (!data.accessToken) throw new Error('Serverdən token alınmadı');
+    token = data.accessToken; demo = false;
+    store.set('token', token); store.del('demo');
+    openDash();
+  } catch (e) {
+    $('loginErr').textContent = e.message;
+  } finally {
+    $('loginBtn').disabled = false;
+  }
+}
+
+function logout() {
+  token = null; demo = false; store.del('token'); store.del('demo');
+  $('p').value = '';
+  show('login');
+}
+
+// ---------- Panel ----------
+function row(title, value, cls) {
+  const d = document.createElement('div'); d.className = 'card';
+  const t = document.createElement('span'); t.textContent = title;
+  const v = document.createElement('span'); v.className = 'big ' + (cls || ''); v.textContent = money(value);
+  d.append(t, v); return d;
+}
+
+async function openDash() {
+  show('dash');
+  const box = $('summary'); box.innerHTML = '<div class="center">Yüklənir…</div>';
+  try {
+    const s = await api(CONFIG.summaryPath);
+    box.replaceChildren(row('Gəlir', +s.income || 0, 'ok'), row('Xərc', +s.expense || 0, 'bad'), row('Xalis mənfəət', +s.profit || 0));
+  } catch (e) {
+    box.innerHTML = ''; const d = document.createElement('div'); d.className = 'center'; d.textContent = e.message; box.appendChild(d);
+  }
+}
+
+// ---------- Qaimələr ----------
+function openInv() {
+  show('inv'); $('list').replaceChildren(); page = 1; hasMore = true; $('invErr').textContent = '';
+  loadMore();
+}
+
+async function loadMore() {
+  if (loading || !hasMore) return;
+  loading = true; $('more').disabled = true; $('invErr').textContent = '';
+  try {
+    const data = await api(CONFIG.invoicesPath, {page, pageSize: CONFIG.pageSize});
+    const items = Array.isArray(data) ? data : (data.items || []);
+    items.forEach(i => {
+      const sale = String(i.type).toLowerCase() === 'sale';
+      const d = document.createElement('div'); d.className = 'card';
+      const left = document.createElement('div');
+      const t = document.createElement('div'); t.textContent = 'Qaimə № ' + (i.number ?? '');
+      const sm = document.createElement('small'); sm.textContent = [i.customer, fmtDate(i.date)].filter(Boolean).join(' · ');
+      left.append(t, sm);
+      const v = document.createElement('span'); v.className = 'big ' + (sale ? 'ok' : 'bad');
+      v.textContent = (sale ? '+' : '−') + money(+i.total || 0);
+      d.append(left, v); $('list').appendChild(d);
+    });
+    hasMore = items.length === CONFIG.pageSize; page++;
+    if (!$('list').children.length) { $('invErr').textContent = 'Qaimə tapılmadı'; }
+  } catch (e) {
+    $('invErr').textContent = e.message; hasMore = false;
+  } finally {
+    loading = false; $('more').disabled = false; $('more').classList.toggle('hidden', !hasMore);
+  }
+}
+
+// ---------- Hadisələr ----------
+$('loginBtn').onclick = login;
+$('p').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+$('demoBtn').onclick = () => { demo = true; store.set('demo', '1'); openDash(); };
+$('toInv').onclick = openInv;
+$('back').onclick = openDash;
+$('more').onclick = loadMore;
+$('refreshDash').onclick = openDash;
+document.querySelectorAll('[data-logout]').forEach(b => b.onclick = logout);
+
+$('apiTag').textContent = 'API: ' + CONFIG.baseUrl;
+if (token || demo) openDash(); else show('login');
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
