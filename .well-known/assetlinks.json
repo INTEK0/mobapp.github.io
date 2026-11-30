@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.intek0.twa",
+        "sha256_cert_fingerprints": ["9D:05:52:80:80:C4:5C:70:5B:A5:50:22:46:0A:8C:BD:10:F3:F4:B3:C8:8D:F3:36:F9:67:35:91:39:27:87:29"]
+      }
+    }]
